@@ -59,16 +59,6 @@ class BasePage:
             return False
         return True
 
-    @step('Ожидать кликабельности указанного элемента')
-    def wait_until_element_clickable(
-        self,
-        target: Tuple[str, str] | WebElement,
-        timeout: int = Config.TIMEOUT,
-    ) -> None:
-        wd_wait(self.driver, timeout).until(
-            exp_conds.element_to_be_clickable(target),
-        )
-
     @step('Ожидать появления указанного элемента')
     def wait_until_element_visible(
         self,
@@ -129,14 +119,6 @@ class BasePage:
             'arguments[0].scrollIntoView(true);',
             target,
         )
-
-    @step('Получить количество открытых вкладок')
-    def get_tabs_count(self) -> int:
-        return len(self.driver.window_handles)
-
-    @step('Переключиться на новую вкладку')
-    def switch_to_new_tab(self) -> None:
-        self.driver.switch_to.window(self.driver.window_handles[-1])
 
     @step('Использовать Drag and Drop')
     def drag_and_drop(

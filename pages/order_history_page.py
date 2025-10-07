@@ -8,7 +8,6 @@ class OrderHistoryPage(BasePage):
     url = '/account/order-history'
     order_card_template = By.XPATH, './/p[contains(text(), "{}")]/../..'
     order_cards = By.XPATH, './/a[contains(@class, "OrderHistory")]'
-    # order_number = By.XPATH, './/p[contains(text(), "#")]'
 
     @step('Проверить отображение страницы')
     def is_page_visible(self) -> bool:
