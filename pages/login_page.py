@@ -12,6 +12,10 @@ class LoginPage(BasePage):
     recover_password_lnk = By.LINK_TEXT, 'Восстановить пароль'
     login_btn = By.XPATH, './/button[text()="Войти"]'
 
+    @step('Проверить отображение страницы')
+    def is_page_visible(self) -> bool:
+        return self.is_element_visible(self.login_caption)
+
     @step('Заполнить форму авторизации')
     def fill_login_form(self, email: str, password: str) -> None:
         self.set_text(self.email_input, email)

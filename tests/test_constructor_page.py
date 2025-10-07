@@ -9,16 +9,24 @@ from test_data.constructor import TEST_COUNTER_DATA
 
 
 class TestConstructorPage:
-    @title('Проверка открытия и закрытия деталей ингредиента')
+    @title('Проверка открытия деталей ингредиента')
     def test_ingredient_card_click_show_details(
         self,
         driver: WebDriver,
     ) -> None:
         page = ConstructorPage(driver)
         page.click_ingredient_card()
-        assert page.is_element_visible(page.ingredient_card_modal_caption)
+        assert page.is_ingredient_details_modal_visible()
+
+    @title('Проверка закрытия деталей ингредиента')
+    def test_close_ingredient_details(
+        self,
+        driver: WebDriver,
+    ) -> None:
+        page = ConstructorPage(driver)
+        page.click_ingredient_card()
         page.click_ingredient_details_close_btn()
-        assert page.is_element_invisible(page.ingredient_card_modal_caption)
+        assert page.is_ingredient_details_modal_invisible()
 
     @pytest.mark.parametrize('name, count, total', TEST_COUNTER_DATA)
     @title('Проверить изменение счетчика при добавлении ингредиента в корзину')
@@ -30,11 +38,9 @@ class TestConstructorPage:
         total: int,
     ) -> None:
         page = ConstructorPage(driver)
-        card = page.get_card_by_name(name)
-        page.scroll_to_element(card)
         for _ in range(count):
-            page.add_ingredient_to_cart(card)
-        assert page.get_counter_value(card) == total
+            page.add_ingredient_to_cart(name)
+        assert page.get_card_counter_value(name) == total
 
     @title('Проверка создания заказа авторизованным пользователем')
     def test_create_order_logged_in_user(

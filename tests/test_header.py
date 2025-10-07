@@ -17,14 +17,14 @@ class TestHeader:
         header.click_feed_lnk()
         header.wait_until_element_visible(FeedPage.caption)
         header.click_constructor_lnk()
-        assert header.is_element_visible(ConstructorPage.caption)
+        assert ConstructorPage(driver).is_page_visible()
         assert header.is_url_equal(Config.BASE_URL + ConstructorPage.url)
 
     @title('Проверка перехода по клику на ссылку "Лента заказов"')
     def test_click_feed(self, driver: WebDriver) -> None:
         header = Header(driver)
         header.click_feed_lnk()
-        assert header.is_element_visible(FeedPage.caption)
+        assert FeedPage(driver).is_page_visible()
         assert header.is_url_equal(Config.BASE_URL + FeedPage.url)
 
     @title(
@@ -38,5 +38,5 @@ class TestHeader:
     ) -> None:
         header = Header(driver)
         header.click_account_lnk()
-        assert header.is_element_visible(ProfilePage.email_field)
+        assert ProfilePage(driver).is_page_visible()
         assert header.is_url_equal(Config.BASE_URL + ProfilePage.url)

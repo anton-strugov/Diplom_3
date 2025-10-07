@@ -37,6 +37,10 @@ class ConstructorPage(BasePage):
     )
     loader = By.XPATH, './/img[contains(@class, "loading")]'
 
+    @step('Проверить отображение страницы')
+    def is_page_visible(self) -> bool:
+        return self.is_element_visible(self.caption)
+
     @step('Кликнуть по карточке ингредиента')
     def click_ingredient_card(self, index: int | None = None) -> None:
         cards = self.find_elements(self.ingredient_card_lnk)
@@ -46,32 +50,37 @@ class ConstructorPage(BasePage):
         self.scroll_to_element(card)
         card.click()
 
+    @step('Проверить отображение модального окна деталей ингредиента')
+    def is_ingredient_details_modal_visible(self) -> bool:
+        return self.is_element_visible(self.ingredient_card_modal_caption)
+
+    @step('Проверить отсутствие модального окна деталей ингредиента')
+    def is_ingredient_details_modal_invisible(self) -> bool:
+        return self.is_element_invisible(self.ingredient_card_modal_caption)
+
     @step('Кликнуть по кнопке закрытия деталей ингредиента')
     def click_ingredient_details_close_btn(self) -> None:
-        btn = self.find_element(self.ingredient_card_modal_close_btn)
-        btn.click()
+        self.click(self.ingredient_card_modal_close_btn)
 
     @step('Добавить ингредиент в корзину')
-    def add_ingredient_to_cart(
-        self,
-        index_or_element: int | WebElement,
-    ) -> None:
-        if not isinstance(index_or_element, WebElement):
-            cards = self.find_elements(self.ingredient_card_lnk)
-            index_or_element = cards[index_or_element]
-        self.scroll_to_element(index_or_element)
-        self.drag_and_drop(index_or_element, self.basket)
+    def add_ingredient_to_cart(self, name_or_index: str | int = 0) -> None:
+        if type(name_or_index) is str:
+            card = self.get_card_by_name(name_or_index)
+        elif type(name_or_index) is int:
+            card = self.find_elements(self.ingredient_card_lnk)[name_or_index]
+        else:
+            return
+        self.scroll_to_element(card)
+        self.drag_and_drop(card, self.basket)
 
     @step('Получить карточку ингредиента по названию')
     def get_card_by_name(self, name: str) -> WebElement:
         return self.find_element(self.ingredient_card_lnk_template, name)
 
-    @step('Получить значение счетчика')
-    def get_counter_value(self, index_or_element: int | WebElement) -> int:
-        if not isinstance(index_or_element, WebElement):
-            cards = self.find_elements(self.ingredient_card_lnk)
-            index_or_element = cards[index_or_element]
-        counter_value = index_or_element.find_element(
+    @step('Получить значение счетчика на карточке ингредиента')
+    def get_card_counter_value(self, name: str) -> int:
+        card = self.get_card_by_name(name)
+        counter_value = card.find_element(
             *self.ingredient_card_counter,
         ).text
         return int(counter_value)

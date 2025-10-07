@@ -19,11 +19,10 @@ class TestProfilePage:
         new_order: int,
     ) -> None:
         Header(driver).click_account_lnk()
-        page = ProfilePage(driver)
-        page.wait_until_element_visible(page.order_history_lnk)
-        page.click_order_history_lnk()
-        assert page.is_element_visible(OrderHistoryPage.order_cards)
-        assert page.is_url_equal(Config.BASE_URL + OrderHistoryPage.url)
+        profile = ProfilePage(driver)
+        profile.click_order_history_lnk()
+        assert OrderHistoryPage(driver).is_page_visible()
+        assert profile.is_url_equal(Config.BASE_URL + OrderHistoryPage.url)
 
     @title('Проверка выхода из аккаунта')
     def test_logout(
@@ -33,7 +32,6 @@ class TestProfilePage:
     ) -> None:
         Header(driver).click_account_lnk()
         page = ProfilePage(driver)
-        page.wait_until_element_visible(page.logout_btn)
-        page.click_login_btn()
-        assert page.is_element_visible(LoginPage.email_input)
+        page.click_logout_btn()
+        assert LoginPage(driver).is_page_visible()
         assert page.is_url_equal(Config.BASE_URL + LoginPage.url)
