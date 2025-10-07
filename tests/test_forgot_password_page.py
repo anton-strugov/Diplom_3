@@ -11,28 +11,41 @@ from pages.reset_password_page import ResetPasswordPage
 
 
 class TestForgotPasswordPage:
-    @title('Проверить форму восстановления пароля')
-    def test_recover_password(
+    @title('Проверка перехода по ссылке "Восстановить пароль"')
+    def test_recover_password(self, driver: WebDriver) -> None:
+        Header(driver).click_account_lnk()
+        LoginPage(driver).click_recover_password_lnk()
+        page = ForgotPasswordPage(driver)
+        assert page.is_page_visible()
+        assert page.is_url_equal(Config.BASE_URL + ForgotPasswordPage.url)
+
+    @title('Проверка заполнения и отправки формы восстановления пароля')
+    def test_fill_and_submit_recover_password_form(
         self,
         driver: WebDriver,
         random_user_creds: Tuple[str, str, str],
     ) -> None:
-        header = Header(driver)
-        header.click_account_lnk()
-        header.wait_until_element_visible(LoginPage.recover_password_lnk)
+        Header(driver).click_account_lnk()
         LoginPage(driver).click_recover_password_lnk()
-        page = ForgotPasswordPage(driver)
-        assert page.is_element_visible(
-            ForgotPasswordPage.forgot_password_caption,
-        )
-        assert page.is_url_equal(Config.BASE_URL + ForgotPasswordPage.url)
         page = ForgotPasswordPage(driver)
         page.fill_email_field(random_user_creds[0])
         page.click_recover_btn()
-        assert page.is_element_visible(ResetPasswordPage.password_input)
+        assert ResetPasswordPage(driver).is_page_visible()
         assert page.is_url_equal(Config.BASE_URL + ResetPasswordPage.url)
-        page = ResetPasswordPage(driver)
-        page.fill_password_field(random_user_creds[1])
-        assert page.get_input_type(page.password_input) == 'password'
-        page.click_toggle_show_password_btn()
-        assert page.get_input_type(page.password_input) == 'text'
+
+    @title('Проверка кнопки отображения вводимого пароля')
+    def test_show_password_btn(
+        self,
+        driver: WebDriver,
+        random_user_creds: Tuple[str, str, str],
+    ) -> None:
+        Header(driver).click_account_lnk()
+        LoginPage(driver).click_recover_password_lnk()
+        forg_pass = ForgotPasswordPage(driver)
+        forg_pass.fill_email_field(random_user_creds[0])
+        forg_pass.click_recover_btn()
+        reset_pass = ResetPasswordPage(driver)
+        reset_pass.fill_password_field(random_user_creds[1])
+        assert reset_pass.get_password_field_type() == 'password'
+        reset_pass.click_toggle_show_password_btn()
+        assert reset_pass.get_password_field_type() == 'text'
