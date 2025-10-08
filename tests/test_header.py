@@ -1,0 +1,41 @@
+from typing import Tuple
+
+from allure import title
+from selenium.webdriver.remote.webdriver import WebDriver
+
+from config import Config
+from pages.header import Header
+from pages.constructor_page import ConstructorPage
+from pages.feed_page import FeedPage
+from pages.profile_page import ProfilePage
+
+
+class TestHeader:
+    @title('Проверка перехода по клику на ссылку "Конструктор"')
+    def test_click_constructor(self, driver: WebDriver) -> None:
+        header = Header(driver)
+        header.click_feed_lnk()
+        header.click_constructor_lnk()
+        assert ConstructorPage(driver).is_page_visible()
+        assert header.is_url_equal(Config.BASE_URL + ConstructorPage.url)
+
+    @title('Проверка перехода по клику на ссылку "Лента заказов"')
+    def test_click_feed(self, driver: WebDriver) -> None:
+        header = Header(driver)
+        header.click_feed_lnk()
+        assert FeedPage(driver).is_page_visible()
+        assert header.is_url_equal(Config.BASE_URL + FeedPage.url)
+
+    @title(
+        'Проверка перехода по клику на ссылку "Личный кабинет". '
+        'Пользователь авторизован'
+    )
+    def test_click_account(
+        self,
+        driver: WebDriver,
+        user_login: Tuple[str, str, str],
+    ) -> None:
+        header = Header(driver)
+        header.click_account_lnk()
+        assert ProfilePage(driver).is_page_visible()
+        assert header.is_url_equal(Config.BASE_URL + ProfilePage.url)
