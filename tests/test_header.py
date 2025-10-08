@@ -15,7 +15,6 @@ class TestHeader:
     def test_click_constructor(self, driver: WebDriver) -> None:
         header = Header(driver)
         header.click_feed_lnk()
-        header.wait_until_element_visible(FeedPage.caption)
         header.click_constructor_lnk()
         assert ConstructorPage(driver).is_page_visible()
         assert header.is_url_equal(Config.BASE_URL + ConstructorPage.url)
